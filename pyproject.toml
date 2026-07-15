@@ -1,0 +1,10 @@
+[project]
+name = "pyELKIN"
+version = "0.1.0"
+description = "Electrokinetics green function based framework for time dependent simulations"
+readme = "README.md"
+authors = [{ name = "Pablo", email = "pablodiezsilva@gmail.com" }]
+requires-python = ">=3.8"
+dependencies = [
+    "numpy"
+]

@@ -1,0 +1,37 @@
+name: elkin
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python
+  - cupy
+  - numba
+  - numpy
+  - pip
+  - pytest
+  - scipy
+
+  # CUDA stack
+  - cuda-version 12.*
+  - cuda-libraries-dev
+  - cuda-compiler
+  - mkl-devel
+  - cmake
+  - make
+  - cxx-compiler
+  - blas-devel
+  - libblas
+  - liblapacke
+  - nanobind
+
+  # HydroTools stack
+  - libMobility
+  - stochasticHydroTools::spreadinterp
+  - pip:
+    - sphinx==8.1.3
+    - sphinx-rtd-theme==3.0.2
+    - sphinxcontrib-autoprogram==0.1.9
+    - sphinxcontrib-napoleon==0.7
+    - gitpython
+    - ase
+    - git+https://github.com/RaulPPelaez/libpoisson.git
