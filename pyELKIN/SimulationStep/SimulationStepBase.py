@@ -3,6 +3,7 @@ from ..ParticleData import ParticleData
 from ..ParticleGroup import ParticleGroup, AllParticlesGroup
 from ..System import System
 from ..Utils.pbc import pbc
+from ..Utils.colors import complex_to_rgb
 import cupy as cp
 import numpy as np
 
@@ -36,25 +37,18 @@ class DumbStep(SimulationStep):
     def step(self, pd: ParticleData, system: System):
         print("Dumb step executed")
 
-def cp_rgb_to_hex(rgb):
-    r = rgb[:, 0]
-    g = rgb[:, 1]
-    b = rgb[:, 2]
-    return r + g*256 + b*256*256
 
-def normalize_charges(charges, max_charge=0.01):
-    rgb = cp.zeros((charges.shape[0], 3), dtype=cp.uint64)
-    mask = charges >= 0
-    c = (charges[mask] / max_charge * 255).astype(cp.uint64)
-    c[c > 255] = 255
-    rgb[mask, 0] = 255
-    rgb[mask, 1] = 255 - c
-    rgb[mask, 2] = 255 - c
-    c = (cp.abs(charges[~mask]) / max_charge * 255).astype(cp.uint64)
-    c[c > 255] = 255
-    rgb[~mask, 2] = 255
-    rgb[~mask, 0] = 255 - c
-    rgb[~mask, 1] = 255 - c
+def cp_rgb_to_hex(rgb):
+    rgb = (cp.clip(rgb, 0, 1) * 255).astype(cp.uint8)
+
+    r = rgb[:, 0].astype(cp.uint32)
+    g = rgb[:, 1].astype(cp.uint32)
+    b = rgb[:, 2].astype(cp.uint32)
+
+    return r + (g << 8) + (b << 16)
+
+def normalize_charges(charges):
+    rgb = complex_to_rgb(charges)
     return cp_rgb_to_hex(rgb)
 
 def save_to_sp(pos, radius, charge, L, file):
@@ -75,7 +69,8 @@ class SaveSP(SimulationStep):
         self.radius = radius
 
     def step(self, pd: ParticleData, system: System):
-        save_to_sp(pd.pos[self.idx], pd.charge[self.idx]*0.0 + self.radius, pd.charge[self.idx], system.box, self.file)
+        charge = pd.charge[self.idx]
+        save_to_sp(pd.pos[self.idx], pd.pos[self.idx, 0]*0.0 + self.radius, charge, system.box, self.file)
 
 @register_step("MeasurePolarization")
 class MeasurePolarization(SimulationStep):

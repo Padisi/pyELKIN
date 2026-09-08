@@ -9,8 +9,11 @@ class Interactor(ABC):
         self.idx = pg.get_indices()
 
     @abstractmethod
-    def sum(self, pd: ParticleData, system: System):
+    def force(self, pd: ParticleData, system: System):
         pass
+
+    def sum(self, pd: ParticleData, system: System):
+        pd.force[self.idx] += self.force(pd, system)
 
 _INTERACTOR_REGISTRY = {}
 
